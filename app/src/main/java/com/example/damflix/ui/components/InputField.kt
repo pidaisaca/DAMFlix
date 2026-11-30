@@ -7,8 +7,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-// Este metodo se crea ya que se va a repetir varias veces un campo a rellenar en el formulario
-// asi no se repiten tantisimas lineas de codigo
 @Composable
 fun InputField(
     value: String,

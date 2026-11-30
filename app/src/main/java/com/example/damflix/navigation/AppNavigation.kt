@@ -24,7 +24,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -37,22 +36,24 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.damflix.DAMFlixApplication
 import com.example.damflix.R
-import com.example.damflix.ui.screens.CatalogScreen
+import com.example.damflix.ui.screens.DetallePeliculaCloudScreen
+import com.example.damflix.ui.screens.FormularioPeliculaCloudScreen
 import com.example.damflix.ui.screens.HomeScreen
-import com.example.damflix.ui.screens.MovieDetailScreen
-import com.example.damflix.ui.screens.MovieFormScreen
+import com.example.damflix.ui.screens.ListaPeliculasCloudScreen
+import com.example.damflix.ui.screens.PantallaExplorarScreen
 import com.example.damflix.ui.screens.UserProfileScreen
-import com.example.damflix.ui.viewmodel.MovieDetailViewModel
-import com.example.damflix.ui.viewmodel.MovieDetailViewModelFactory
-import com.example.damflix.ui.viewmodel.MovieViewModel
+import com.example.damflix.ui.viewmodel.ExplorarViewModel
+import com.example.damflix.ui.viewmodel.ExplorarViewModelFactory
+import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModel
+import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModelFactory
 import kotlinx.coroutines.launch
 
 val navigationDrawerItems = listOf(
     Screen.Home,
-    Screen.Catalog,
-    Screen.AddMovie,
+    Screen.CloudCatalog,
+    Screen.CloudAdd,
+    Screen.Explorar,
     Screen.Profile,
 )
 
@@ -61,7 +62,8 @@ val navigationDrawerItems = listOf(
 fun AppNavigation(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    movieViewModel: MovieViewModel = viewModel(),
+    firestoreViewModel: FirestorePeliculaViewModel = viewModel(factory = FirestorePeliculaViewModelFactory()),
+    explorarViewModel: ExplorarViewModel = viewModel(factory = ExplorarViewModelFactory()),
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -121,7 +123,7 @@ fun AppNavigation(
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(
                                 imageVector = Icons.Default.Menu,
-                                contentDescription = stringResource(id = R.string.nav_home),
+                                contentDescription = stringResource(id = R.string.menu_inicio),
                             )
                         }
                     },
@@ -141,40 +143,69 @@ fun AppNavigation(
                 composable(Screen.Home.route) {
                     HomeScreen()
                 }
-                composable(Screen.Catalog.route) {
-                    CatalogScreen(
-                        viewModel = movieViewModel,
-                        onMovieClick = { movieId ->
-                            navController.navigate(Screen.Detail.createRoute(movieId))
+                composable(Screen.CloudCatalog.route) {
+                    ListaPeliculasCloudScreen(
+                        viewModel = firestoreViewModel,
+                        onPeliculaClick = { peliculaId ->
+                            navController.navigate(Screen.CloudDetail.createRoute(peliculaId))
+                        },
+                        onEditarClick = { peliculaId ->
+                            navController.navigate(Screen.CloudEdit.createRoute(peliculaId))
                         },
                     )
                 }
-                composable(Screen.AddMovie.route) {
-                    MovieFormScreen(viewModel = movieViewModel)
+                composable(Screen.CloudAdd.route) {
+                    FormularioPeliculaCloudScreen(
+                        peliculaId = "",
+                        viewModel = firestoreViewModel,
+                        onGuardadoExitoso = {
+                            navController.navigate(Screen.CloudCatalog.route) {
+                                popUpTo(Screen.CloudCatalog.route) { inclusive = true }
+                            }
+                        },
+                    )
+                }
+                composable(Screen.Explorar.route) {
+                    PantallaExplorarScreen(
+                        viewModel = explorarViewModel,
+                        onPeliculaImportada = {
+                            navController.navigate(Screen.CloudCatalog.route) {
+                                popUpTo(Screen.CloudCatalog.route) { inclusive = true }
+                            }
+                        },
+                    )
                 }
                 composable(Screen.Profile.route) {
                     UserProfileScreen()
                 }
                 composable(
-                    route = Screen.Detail.route,
+                    route = Screen.CloudDetail.route,
                     arguments = listOf(
-                        navArgument("movieId") {
-                            type = NavType.IntType
+                        navArgument("peliculaId") {
+                            type = NavType.StringType
                         },
                     ),
                 ) { backStackEntry ->
-                    val movieId = backStackEntry.arguments?.getInt("movieId") ?: 0
-                    val context = LocalContext.current
-                    val app = context.applicationContext as DAMFlixApplication
-
-                    val detailViewModel: MovieDetailViewModel = viewModel(
-                        factory = MovieDetailViewModelFactory(app.repository),
+                    val peliculaId = backStackEntry.arguments?.getString("peliculaId") ?: ""
+                    DetallePeliculaCloudScreen(
+                        peliculaId = peliculaId,
+                        viewModel = firestoreViewModel,
+                        onVolverClick = { navController.popBackStack() },
                     )
-
-                    MovieDetailScreen(
-                        movieId = movieId,
-                        viewModel = detailViewModel,
-                        onBackClick = { navController.popBackStack() },
+                }
+                composable(
+                    route = Screen.CloudEdit.route,
+                    arguments = listOf(
+                        navArgument("peliculaId") {
+                            type = NavType.StringType
+                        },
+                    ),
+                ) { backStackEntry ->
+                    val peliculaId = backStackEntry.arguments?.getString("peliculaId") ?: ""
+                    FormularioPeliculaCloudScreen(
+                        peliculaId = peliculaId,
+                        viewModel = firestoreViewModel,
+                        onGuardadoExitoso = { navController.popBackStack() },
                     )
                 }
             }

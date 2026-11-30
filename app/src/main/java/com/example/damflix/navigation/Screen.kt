@@ -4,9 +4,11 @@ import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.damflix.R
 
@@ -17,20 +19,26 @@ sealed class Screen(
 ) {
     object Home : Screen(
         route = "home",
-        titleResId = R.string.nav_home,
+        titleResId = R.string.menu_inicio,
         icon = Icons.Default.Home,
     )
 
-    object Catalog : Screen(
-        route = "catalog",
-        titleResId = R.string.nav_catalog,
+    object CloudCatalog : Screen(
+        route = "catalogo",
+        titleResId = R.string.menu_catalogo,
         icon = Icons.AutoMirrored.Filled.List,
     )
 
-    object AddMovie : Screen(
-        route = "add_movie",
-        titleResId = R.string.nav_add_movie,
+    object CloudAdd : Screen(
+        route = "alta",
+        titleResId = R.string.menu_alta,
         icon = Icons.Default.AddCircle,
+    )
+
+    object Explorar : Screen(
+        route = "explorar",
+        titleResId = R.string.menu_explorar,
+        icon = Icons.Default.Search,
     )
 
     object Profile : Screen(
@@ -39,11 +47,19 @@ sealed class Screen(
         icon = Icons.Default.Person,
     )
 
-    object Detail : Screen(
-        route = "detail/{movieId}",
+    object CloudDetail : Screen(
+        route = "detalle/{peliculaId}",
         titleResId = R.string.title_movie_detail,
         icon = Icons.Default.Info,
     ) {
-        fun createRoute(movieId: Int): String = "detail/$movieId"
+        fun createRoute(peliculaId: String): String = "detalle/$peliculaId"
+    }
+
+    object CloudEdit : Screen(
+        route = "editar/{peliculaId}",
+        titleResId = R.string.titulo_editar_pelicula,
+        icon = Icons.Default.Edit,
+    ) {
+        fun createRoute(peliculaId: String): String = "editar/$peliculaId"
     }
 }

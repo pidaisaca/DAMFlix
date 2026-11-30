@@ -83,7 +83,6 @@ fun UserProfileCard() {
     }
 }
 
-// Este metodo se crea ya que se va a repetir varias veces un campo de texto en el formulario
 @Composable
 fun StatItem(text: String) {
     Surface(
