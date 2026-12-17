@@ -36,7 +36,14 @@ class FirestorePeliculaViewModel(
         _peliculaSeleccionada.value = null
     }
 
-    fun crearPelicula(titulo: String, director: String, anio: Int, esVista: Boolean) {
+    fun crearPelicula(
+        titulo: String,
+        director: String,
+        anio: Int,
+        esVista: Boolean,
+        posterUrl: String = "",
+        trailerUrl: String = ""
+    ) {
         viewModelScope.launch {
             val nuevaPelicula = PeliculaCloud(
                 titulo = titulo.trim(),
@@ -44,13 +51,23 @@ class FirestorePeliculaViewModel(
                 anio = anio,
                 esVista = esVista,
                 esFavorita = false,
-                posterUrl = ""
+                posterUrl = posterUrl.trim(),
+                trailerUrl = trailerUrl.trim()
             )
             repository.guardarPelicula(nuevaPelicula)
         }
     }
 
-    fun editarPelicula(id: String, titulo: String, director: String, anio: Int, esVista: Boolean, esFavorita: Boolean, posterUrl: String = "") {
+    fun editarPelicula(
+        id: String,
+        titulo: String,
+        director: String,
+        anio: Int,
+        esVista: Boolean,
+        esFavorita: Boolean,
+        posterUrl: String = "",
+        trailerUrl: String = ""
+    ) {
         viewModelScope.launch {
             val peliculaEditada = PeliculaCloud(
                 id = id,
@@ -59,7 +76,8 @@ class FirestorePeliculaViewModel(
                 anio = anio,
                 esVista = esVista,
                 esFavorita = esFavorita,
-                posterUrl = posterUrl
+                posterUrl = posterUrl.trim(),
+                trailerUrl = trailerUrl.trim()
             )
             repository.actualizarPelicula(peliculaEditada)
         }

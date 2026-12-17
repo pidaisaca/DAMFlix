@@ -9,5 +9,6 @@ data class PeliculaCloud(
     val anio: Int = 0,
     val esVista: Boolean = false,
     val esFavorita: Boolean = false,
-    val posterUrl: String = ""
+    val posterUrl: String = "",   // URL HTTPS (TVMaze) o URI local (CameraX)
+    val trailerUrl: String = ""   // URL de vídeo MP4 en streaming
 )

@@ -12,11 +12,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,12 +32,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.damflix.R
+import com.example.damflix.ui.components.CaratulaPeliculaImage
+import com.example.damflix.ui.components.VisorCamaraCapture
 import com.example.damflix.ui.viewmodel.FirestorePeliculaViewModel
 
 @Composable
@@ -51,6 +58,8 @@ fun FormularioPeliculaCloudScreen(
     var esVista by remember { mutableStateOf(false) }
     var esFavorita by remember { mutableStateOf(false) }
     var posterUrl by remember { mutableStateOf("") }
+    var trailerUrl by remember { mutableStateOf("") }
+    var mostrarCamara by remember { mutableStateOf(false) }
 
     val esEdicion = peliculaId.isNotBlank()
 
@@ -59,6 +68,14 @@ fun FormularioPeliculaCloudScreen(
             viewModel.cargarPeliculaPorId(peliculaId)
         } else {
             viewModel.limpiarSeleccion()
+            titulo = ""
+            director = ""
+            anioTexto = ""
+            esVista = false
+            esFavorita = false
+            posterUrl = ""
+            trailerUrl = ""
+            mostrarCamara = false
         }
     }
 
@@ -71,6 +88,7 @@ fun FormularioPeliculaCloudScreen(
             esVista = p.esVista
             esFavorita = p.esFavorita
             posterUrl = p.posterUrl
+            trailerUrl = p.trailerUrl
         }
     }
 
@@ -105,6 +123,43 @@ fun FormularioPeliculaCloudScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    CaratulaPeliculaImage(
+                        posterUrl = posterUrl,
+                        tituloPelicula = titulo,
+                        ancho = 72.dp,
+                        alto = 104.dp
+                    )
+
+                    OutlinedButton(
+                        onClick = { mostrarCamara = !mostrarCamara },
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics(mergeDescendants = true) {}
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CameraAlt,
+                            contentDescription = null
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = stringResource(id = R.string.btn_abrir_camara))
+                    }
+                }
+
+                if (mostrarCamara) {
+                    VisorCamaraCapture(
+                        onFotoCapturada = { uriCapturada ->
+                            posterUrl = uriCapturada
+                            mostrarCamara = false
+                        },
+                        onCancelar = { mostrarCamara = false }
+                    )
+                }
+
                 OutlinedTextField(
                     value = titulo,
                     onValueChange = { titulo = it },
@@ -127,6 +182,15 @@ fun FormularioPeliculaCloudScreen(
                     label = { Text(stringResource(id = R.string.label_anio)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = trailerUrl,
+                    onValueChange = { trailerUrl = it },
+                    label = { Text(stringResource(id = R.string.label_trailer_url)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     modifier = Modifier.fillMaxWidth()
                 )
 
@@ -156,14 +220,17 @@ fun FormularioPeliculaCloudScreen(
                                     anio = anioInt,
                                     esVista = esVista,
                                     esFavorita = esFavorita,
-                                    posterUrl = posterUrl
+                                    posterUrl = posterUrl,
+                                    trailerUrl = trailerUrl
                                 )
                             } else {
                                 viewModel.crearPelicula(
                                     titulo = titulo,
                                     director = director,
                                     anio = anioInt,
-                                    esVista = esVista
+                                    esVista = esVista,
+                                    posterUrl = posterUrl,
+                                    trailerUrl = trailerUrl
                                 )
                             }
                             onGuardadoExitoso()

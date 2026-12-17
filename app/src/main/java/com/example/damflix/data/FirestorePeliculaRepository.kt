@@ -40,7 +40,8 @@ class FirestorePeliculaRepository(
             "anio" to pelicula.anio,
             "esVista" to pelicula.esVista,
             "esFavorita" to pelicula.esFavorita,
-            "posterUrl" to pelicula.posterUrl
+            "posterUrl" to pelicula.posterUrl,
+            "trailerUrl" to pelicula.trailerUrl
         )
         collectionRef.add(peliculaMap).await()
     }
@@ -61,7 +62,8 @@ class FirestorePeliculaRepository(
                 "anio" to pelicula.anio,
                 "esVista" to pelicula.esVista,
                 "esFavorita" to pelicula.esFavorita,
-                "posterUrl" to pelicula.posterUrl
+                "posterUrl" to pelicula.posterUrl,
+                "trailerUrl" to pelicula.trailerUrl
             )
             collectionRef.document(pelicula.id).set(peliculaMap).await()
         }
